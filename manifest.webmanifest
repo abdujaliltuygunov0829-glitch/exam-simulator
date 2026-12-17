@@ -1,0 +1,16 @@
+{
+  "name": "Entrepreneurship Exam Simulator",
+  "short_name": "Exam Sim",
+  "description": "Practice and exam simulator for the Entrepreneurship final exam.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14295a",
+  "theme_color": "#14295a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

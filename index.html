@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
+<title>Entrepreneurship Exam Simulator</title>
+<meta name="description" content="Practice and exam simulator for the Entrepreneurship final exam.">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Exam Sim">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+/* Apply the saved theme before the first paint. */
+try { var t = localStorage.getItem("ees.theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M4 9.5c2.7-3 5.3-3 8 0s5.3 3 8 0M4 15.5c2.7-3 5.3-3 8 0s5.3 3 8 0"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4h12l-2.5 4.5L18 13H6"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></symbol>
+</svg>
+
+<div id="app">
+
+  <!-- HOME -->
+  <main id="home" class="screen page" hidden>
+    <div class="col">
+      <h1>Entrepreneurship<br>Exam Simulator</h1>
+      <p class="muted" id="bankInfo"></p>
+
+      <section id="resumeCard" class="resume" hidden>
+        <div>
+          <h2 id="resumeTitle"></h2>
+          <p class="muted" id="resumeInfo"></p>
+        </div>
+        <button class="btn primary" id="resumeBtn">Resume</button>
+      </section>
+
+      <div class="modes">
+        <section class="mode">
+          <h2>Practice</h2>
+          <p>Feedback after every confirmed answer. Choose all topics or only the ones you want to drill.</p>
+          <button class="btn" id="goPractice">Start practice</button>
+        </section>
+        <section class="mode">
+          <h2>Exam</h2>
+          <p>30 multiple-choice and 30 fill-in questions. No feedback until you submit.</p>
+          <button class="btn" id="goExam">Start exam</button>
+        </section>
+      </div>
+
+      <button class="btn text" id="lastResults" hidden>View last results</button>
+
+      <fieldset class="seg" id="themeSeg">
+        <legend>Theme</legend>
+        <label><input type="radio" name="theme" value="system"><span>System</span></label>
+        <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+        <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+      </fieldset>
+    </div>
+  </main>
+
+  <!-- PRACTICE SETUP -->
+  <main id="setup" class="screen split" hidden>
+    <div class="page">
+      <div class="col">
+        <h1>Practice topics</h1>
+        <div class="rowbtns">
+          <button class="btn small" id="topicsAll">Select all</button>
+          <button class="btn small" id="topicsNone">Clear</button>
+        </div>
+        <div id="topicList"></div>
+      </div>
+    </div>
+    <div class="bar">
+      <button class="btn icon" id="setupBack" aria-label="Back to home"><svg><use href="#i-left"/></svg></button>
+      <button class="btn primary grow" id="setupStart"></button>
+    </div>
+  </main>
+
+  <!-- QUESTION -->
+  <main id="quiz" class="screen" hidden>
+    <header id="qhead">
+      <button class="btn icon plain" id="exitBtn" aria-label="Leave this session"><svg><use href="#i-cross"/></svg></button>
+      <div class="count"><strong id="qCount"></strong><span class="muted" id="qKind"></span></div>
+      <button class="btn icon plain" id="quizTheme" aria-label="Switch light or dark theme"><svg><use href="#i-theme"/></svg></button>
+      <button class="btn icon plain exam-only" id="flagBtn" aria-pressed="false" aria-label="Flag this question"><svg><use href="#i-flag"/></svg></button>
+      <button class="btn icon plain exam-only" id="gridBtn" aria-label="Show all questions"><svg><use href="#i-grid"/></svg></button>
+    </header>
+    <div id="progress" aria-hidden="true"><i></i></div>
+
+    <div id="qarea"><h1 id="qtext"></h1></div>
+
+    <div id="options" role="radiogroup" aria-labelledby="qtext"></div>
+    <div id="fillbox">
+      <label for="fillInput" class="vh">Your answer</label>
+      <input id="fillInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="Type the missing word or term">
+    </div>
+
+    <div id="feedback">
+      <button class="btn small" id="overrideBtn" hidden>I was right</button>
+      <div id="fbText" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="bar" id="qbar">
+      <button class="btn icon exam-only" id="prevBtn" aria-label="Previous question"><svg><use href="#i-left"/></svg></button>
+      <button class="btn primary grow" id="primaryBtn">Confirm</button>
+      <button class="btn icon exam-only" id="nextBtn" aria-label="Next question"><svg><use href="#i-right"/></svg></button>
+    </div>
+  </main>
+
+  <!-- RESULTS -->
+  <main id="results" class="screen split" hidden>
+    <div class="page" id="resPage"><div class="col" id="resBody"></div></div>
+    <div class="bar">
+      <button class="btn" id="resHome">Home</button>
+      <button class="btn primary grow" id="resRetry">Retry only my mistakes</button>
+    </div>
+  </main>
+</div>
+
+<!-- ALL QUESTIONS (exam) -->
+<dialog id="gridDlg" aria-labelledby="gridTitle">
+  <div class="dlg-head"><h2 id="gridTitle">Questions</h2><button class="btn icon plain" id="gridClose" aria-label="Close"><svg><use href="#i-cross"/></svg></button></div>
+  <div class="dlg-body" id="gridBody"></div>
+  <div class="dlg-foot"><p id="gridInfo"></p><button class="btn primary" id="submitBtn">Submit exam</button></div>
+</dialog>
+
+<!-- GENERIC CONFIRMATION -->
+<dialog id="askDlg" aria-labelledby="askTitle">
+  <h2 id="askTitle"></h2><p id="askText"></p><div id="askBtns"></div>
+</dialog>
+
+<script src="questions.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
